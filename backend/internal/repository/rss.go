@@ -65,6 +65,9 @@ func NewRSS(archive []byte, offline bool) (*RSS, error) {
 			return nil
 		}},
 	}
+	if !offline {
+		return repo, nil
+	}
 	if err := json.Unmarshal(archive, &repo.snapshot); err != nil {
 		return nil, err
 	}
@@ -189,15 +192,10 @@ func (s *RSS) fetchLive() domain.NewsBatch {
 		if err != nil {
 			log.Printf("RSS %s (%s): %v", feed.Name, feed.Topic, err)
 			batch.Unavailable = append(batch.Unavailable, feed.Topic)
-			for _, fallback := range [][]domain.Article{s.current.Articles, s.snapshot.Articles} {
-				for _, item := range fallback {
-					if item.Topic == feed.Topic {
-						item.Archived = true
-						articles = append(articles, item)
-					}
-				}
-				if len(articles) > 0 {
-					break
+			for _, item := range s.current.Articles {
+				if item.Topic == feed.Topic {
+					item.Archived = true
+					articles = append(articles, item)
 				}
 			}
 		}

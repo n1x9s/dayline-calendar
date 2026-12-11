@@ -1,9 +1,13 @@
 package repository
 
 import (
+	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 )
 
 func TestFeedParsesBOMAndSkipsUnsupportedLinks(t *testing.T) {
@@ -27,5 +31,49 @@ func TestFeedParsesBOMAndSkipsUnsupportedLinks(t *testing.T) {
 	item := got[0]
 	if item.Title != "Первая & вторая" || item.URL != "https://example.com/1" || item.Published.UTC().Hour() != 9 {
 		t.Fatalf("unexpected article: %+v", item)
+	}
+}
+
+type testTransport func(*http.Request) (*http.Response, error)
+
+func (fn testTransport) RoundTrip(request *http.Request) (*http.Response, error) {
+	return fn(request)
+}
+
+func TestLiveFeedNeverSubstitutesBundledSnapshot(t *testing.T) {
+	archive := []byte(`{"articles":[{"id":"bundled","topic":"science"}]}`)
+	live, err := NewRSS(archive, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	live.client.Transport = testTransport(func(request *http.Request) (*http.Response, error) {
+		if request.URL.Host == "habr.com" {
+			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(
+				`<rss><channel><item><title>Статья</title><link>https://habr.com/ru/news/1/</link></item></channel></rss>`,
+			))}, nil
+		}
+		return nil, errors.New("source unavailable")
+	})
+	batch := live.Batch()
+	if len(batch.Articles) != 1 || batch.Articles[0].Topic != "tech" || batch.Articles[0].Archived {
+		t.Fatalf("expected only the article from RSS, got %+v", batch.Articles)
+	}
+
+	live.expires = time.Time{}
+	live.client.Transport = testTransport(func(*http.Request) (*http.Response, error) {
+		return nil, errors.New("source unavailable")
+	})
+	batch = live.Batch()
+	if len(batch.Articles) != 1 || batch.Articles[0].Topic != "tech" || !batch.Articles[0].Archived {
+		t.Fatalf("expected only the live article marked as cached, got %+v", batch.Articles)
+	}
+
+	offline, err := NewRSS(archive, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	batch = offline.Batch()
+	if len(batch.Articles) != 1 || batch.Articles[0].ID != "bundled" || !batch.Articles[0].Archived {
+		t.Fatalf("expected snapshot only in offline mode, got %+v", batch.Articles)
 	}
 }

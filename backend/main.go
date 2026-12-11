@@ -24,11 +24,16 @@ func main() {
 	capture := flag.String("capture", "", "write a fresh RSS snapshot to this file and exit")
 	flag.Parse()
 
-	archive, err := assets.ReadFile("data/news.json")
-	if err != nil {
-		log.Fatal(err)
+	useArchive := *offline && *capture == ""
+	var archive []byte
+	if useArchive {
+		var err error
+		archive, err = assets.ReadFile("data/news.json")
+		if err != nil {
+			log.Fatal(err)
+		}
 	}
-	repo, err := repository.NewRSS(archive, *offline)
+	repo, err := repository.NewRSS(archive, useArchive)
 	if err != nil {
 		log.Fatal(err)
 	}

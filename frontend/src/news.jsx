@@ -29,6 +29,12 @@ export function News({ interests, reactions, reactTo, reset, openProfile }) {
   const voteCount = Object.keys(reactions).length;
   const unavailable = result?.unavailable ?? [];
   const allUnavailable = unavailable.length === Object.keys(TOPICS).length;
+  const cached = !result?.offline && items.some(item => item.archived);
+  let feedLabel = 'Ленты RSS';
+  if (status === 'loading') feedLabel = 'Загрузка RSS';
+  else if (status === 'error') feedLabel = 'Ошибка связи';
+  else if (result?.offline) feedLabel = 'Архив RSS';
+  else if (allUnavailable) feedLabel = cached ? 'Кеш RSS' : 'Источники недоступны';
 
   function feedback(item, value) {
     const cancelled = reactions[item.id]?.value === value;
@@ -47,8 +53,8 @@ export function News({ interests, reactions, reactTo, reset, openProfile }) {
         {Object.keys(TOPICS).map(topic => <span className={interests.includes(topic) ? 'topic chosen' : 'topic'} key={topic}>{TOPICS[topic]}</span>)}
         <button type="button" className="quiet" onClick={openProfile}>Изменить интересы <Icon name="diagonal" /></button>
       </div>
-      <div className={`feed-status${result?.offline || allUnavailable ? ' archived' : ''}`} role="status">
-        <i />{status === 'loading' ? 'Загрузка RSS' : status === 'error' ? 'Ошибка связи' : result.offline || allUnavailable ? 'Архив RSS' : 'Ленты RSS'}
+      <div className={`feed-status${result?.offline || unavailable.length || status === 'error' ? ' archived' : ''}`} role="status">
+        <i />{feedLabel}
       </div>
     </div>
     {expanded && <aside className="adaptation panel">
@@ -58,19 +64,22 @@ export function News({ interests, reactions, reactTo, reset, openProfile }) {
       <div className="adaptation-actions"><span>Реакций сохранено: {voteCount}</span><button className="outline-button" disabled={!voteCount} onClick={() => { reset(); setMessage('Адаптация сброшена. Интересы сохранены.'); }}><Icon name="refresh" /> Сбросить адаптацию</button></div>
     </aside>}
     {result?.offline && <div className="feed-notice">Офлайн-режим. Снимок реальных RSS от {dayText(new Date(result.capturedAt), { day: 'numeric', month: 'long', year: 'numeric' })}. Публикации помечены как архивные.</div>}
-    {!result?.offline && unavailable.length > 0 && <div className="feed-notice">Недоступны источники по темам: {unavailable.map(topic => TOPICS[topic]).join(', ')}. Если есть сохранённые публикации, они помечены как архивные. Повторите примерно через 20 секунд.</div>}
+    {!result?.offline && unavailable.length > 0 && <div className="feed-notice" role="status">
+      Недоступны источники по темам: {unavailable.map(topic => TOPICS[topic]).join(', ')}.
+      {cached && ' Ранее загруженные публикации помечены «Из кеша».'} Повторите примерно через 20 секунд.
+    </div>}
     {status === 'error' && <div className="feed-notice" role="alert">Не удалось обновить подборку. {items.length > 0 && 'Ниже — результат предыдущего запроса.'}</div>}
     {(status === 'error' || unavailable.length > 0) && <button className="quiet retry" onClick={() => { setStatus('loading'); setRetry(retry + 1); }}><Icon name="refresh" /> Повторить загрузку</button>}
     <div className="feedback-message" role="status">{message}</div>
     {status === 'loading' && !items.length && <div className="news-grid" aria-label="Загружаем публикации">{[1, 2, 3].map(key => <div key={key} className="panel skeleton" />)}</div>}
-    {status === 'ready' && !items.length && <p className="feed-notice">В источниках сейчас нет публикаций.</p>}
+    {status === 'ready' && !items.length && unavailable.length === 0 && <p className="feed-notice">В источниках сейчас нет публикаций.</p>}
     <div className="news-grid">
       {items.slice(0, limit).map((item, index) => {
         const vote = reactions[item.id]?.value;
         return <article className={`panel news-card topic-${item.topic}`} key={item.id}>
           <div className="news-card-top"><span className="topic-flag">{TOPICS[item.topic]}</span><span>№ {index + 1} · {item.score} балл.</span></div>
           <h3><a href={item.url} target="_blank" rel="noreferrer">{item.title}<Icon name="diagonal" /></a></h3>
-          <p className="source-line">{item.source}{!item.published.startsWith('0001') && <> <span>·</span> <time dateTime={item.published}>{dayText(new Date(item.published), { day: 'numeric', month: 'long' })}</time></>}{item.archived && <span className="archive-mark">Архив</span>}</p>
+          <p className="source-line">{item.source}{!item.published.startsWith('0001') && <> <span>·</span> <time dateTime={item.published}>{dayText(new Date(item.published), { day: 'numeric', month: 'long' })}</time></>}{item.archived && <span className="archive-mark">{result.offline ? 'Архив' : 'Из кеша'}</span>}</p>
           <div className="news-card-foot">
             <p className="why"><strong>Почему здесь</strong>Свежесть {signed(item.freshness)} · интерес {signed(item.interest)} · реакции {signed(item.feedback)}</p>
             <div className="icon-group votes">
