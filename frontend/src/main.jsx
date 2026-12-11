@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { GlassButton } from './components/liquid-glass/glass-button';
 import { GlassCard } from './components/liquid-glass/glass-card';
-import { Brand, Icon, OrbitArt, SectionLabel } from './ui';
+import { Brand, HeroArt, Icon, SectionLabel } from './ui';
 import { Calendar, Habits } from './calendar';
 import { News } from './news';
 import { api, dayKey, dayText, labelDay, parseDay, readState, STORAGE_KEY, TOPICS } from './state';
@@ -42,13 +42,13 @@ function Profile({ state, today, info, save, close }) {
   return <dialog className="profile-dialog" ref={dialog} onClose={close} aria-labelledby="profile-title" onCancel={event => {
     if (pending) event.preventDefault();
   }}>
-    <div className="panel-title"><div><SectionLabel number="00">НАСТРОЙКИ</SectionLabel><h2 id="profile-title">Мой профиль</h2></div>
+    <div className="panel-title"><div><SectionLabel>Настройки</SectionLabel><h2 id="profile-title">Мой профиль</h2></div>
       <button type="button" disabled={pending} className="icon-button" aria-label="Закрыть профиль" onClick={() => dialog.current.close()}><Icon name="close" /></button></div>
     <form noValidate onSubmit={submit}>
       <label className="birthday-label">Дата рождения <input autoFocus ref={birthdayField} type="date" min="1900-01-01" max={today}
         value={birthday} onChange={event => { setBirthday(event.target.value); setError(''); }} aria-describedby="birthday-note" /></label>
       <p className="small-note" id="birthday-note">Нужна для расчёта возраста и знака. Можно оставить поле пустым.</p>
-      {info?.sign && birthday === state.birthday && <p className="profile-result">{info.glyph} {info.sign} · Возраст: {info.age}</p>}
+      {info?.sign && birthday === state.birthday && <p className="profile-result">{info.glyph}{'\uFE0E'} {info.sign} · Возраст: {info.age}</p>}
       <fieldset><legend>Ваши интересы</legend><p className="small-note">Выбранные темы будут выше в новостной ленте.</p>
         <div className="interest-picker">{Object.entries(TOPICS).map(([id, label]) => <label key={id}>
           <input type="checkbox" checked={interests.includes(id)} onChange={event => {
@@ -69,13 +69,13 @@ function Entertainment({ date, info, selected, card, dice, draw, pending, error,
   const [revealedDay, setRevealedDay] = useState('');
   const horoscopeOpen = revealedDay === selected && Boolean(info?.horoscope);
   return <section className="entertainment" id="leisure">
-    <div className="section-title"><div><SectionLabel number="05">НЕБОЛЬШАЯ ПАУЗА</SectionLabel><h2>Развлечения<span>.</span></h2></div><span className="section-note">{labelDay(date)} · для развлечения</span></div>
+    <div className="section-title"><h2>Развлечения<span>.</span></h2><span className="section-note">{labelDay(date)} · для развлечения</span></div>
     <div className="leisure-grid">
       <article className="panel leisure-card">
-        <div className="leisure-top"><div className="module-icon"><Icon name="moon" /></div><span>01 / АСТРОЛОГИЯ</span></div>
+        <div className="module-icon"><Icon name="moon" /></div>
         <h3>Гороскоп</h3>
         <div className="leisure-copy" aria-live="polite">
-          {horoscopeOpen ? <><strong>{info.glyph} {info.sign}</strong><p>{info.horoscope}</p></> :
+          {horoscopeOpen ? <><strong>{info.glyph}{'\uFE0E'} {info.sign}</strong><p>{info.horoscope}</p></> :
             <p>Текст на выбранный день для вашего знака зодиака.</p>}
         </div>
         <button className="outline-button" onClick={() => {
@@ -84,7 +84,7 @@ function Entertainment({ date, info, selected, card, dice, draw, pending, error,
         }}>{info?.sign ? horoscopeOpen ? 'Скрыть гороскоп' : 'Открыть гороскоп' : 'Указать дату рождения'} <Icon name="arrow" /></button>
       </article>
       <article className="panel leisure-card">
-        <div className="leisure-top"><div className="module-icon"><Icon name="sparkle" /></div><span>02 / КАРТА ДНЯ</span></div>
+        <div className="module-icon"><Icon name="sparkle" /></div>
         <h3>Таро</h3>
         <div className="leisure-copy" aria-live="polite">
           {card ? <><strong>{card.mark} {card.name}</strong><p>{card.text}</p></> : <p>Вытяните карту. Для этой даты сохранится первая.</p>}
@@ -92,7 +92,7 @@ function Entertainment({ date, info, selected, card, dice, draw, pending, error,
         <button className="outline-button" disabled={Boolean(card || pending.tarot)} onClick={() => draw('tarot')}>{card ? 'Карта сохранена' : pending.tarot ? 'Вытягиваем…' : 'Вытянуть карту'} <Icon name={card ? 'check' : 'arrow'} /></button>
       </article>
       <article className="panel leisure-card">
-        <div className="leisure-top"><div className="module-icon"><Icon name="dice" /></div><span>03 / СЛУЧАЙНОСТЬ</span></div>
+        <div className="module-icon"><Icon name="dice" /></div>
         <h3>Кубик</h3>
         <div className="leisure-copy" aria-live="polite">
           {dice ? <><strong className="dice-value"><span aria-hidden="true">{'⚀⚁⚂⚃⚄⚅'[dice - 1]}</span> Выпало: {dice}</strong><p>Можно бросать снова. Сохраняется последний бросок.</p></> : <p>Шесть граней. Бросайте сколько угодно раз.</p>}
@@ -204,43 +204,42 @@ function App() {
   const openProfile = () => setProfileOpen(true);
   const activeInfo = dayStatus === 'ready' ? info : null;
   return <>
-    <header className="site-header" id="home"><div className="shell header-inner">
+    <header className="site-header"><div className="shell header-inner">
       <Brand />
       <nav className="site-nav" aria-label="Разделы"><a href="#calendar">Календарь</a><a href="#habits">Привычки</a><a href="#news">Новости</a><a href="#leisure">Досуг</a></nav>
-      <GlassButton type="button" material="tinted" className="bg-[#2d3223] text-[#ecf3dc] profile-trigger" icon={<Icon name="user" />} iconPosition="start" onClick={openProfile}>Профиль</GlassButton>
+      <GlassButton type="button" tint={0.4} className="profile-trigger" icon={<Icon name="user" />} iconPosition="start" onClick={openProfile}>Профиль</GlassButton>
     </div></header>
     <main className="shell">
       {storageError && <p className="feed-notice" role="alert">Браузер не сохраняет изменения. Сейчас данные доступны до закрытия страницы.</p>}
       <section className="hero">
-        <div className="hero-field" /><OrbitArt />
+        <HeroArt />
         <div className="hero-copy">
-          <div className="hero-kicker"><span /> ЛИЧНЫЙ КАБИНЕТ</div>
+          <div className="hero-kicker">Личный кабинет</div>
           <h1>Ваш день<span>.</span></h1>
-          <p>Привычки, планы и новости по вашим интересам. Всё в одном месте.</p>
-          <GlassButton asChild size="lg" material="tinted" className="bg-[#dbfc75] text-[#17200e] hero-button" icon={<Icon name="down" />}><a href="#calendar">Открыть день</a></GlassButton>
+          <p>Календарь, привычки и новости по вашим интересам.</p>
+          <GlassButton asChild size="lg" material="tinted" className="bg-[#0066df] text-white hero-button" icon={<Icon name="down" />}><a href="#calendar">Открыть день</a></GlassButton>
         </div>
-        <GlassCard tint={0.45} blur={3} className="hero-date rounded-[21px]">
-          <span className="hero-date-label"><Icon name="calendar" /> {selected === today ? 'СЕГОДНЯ' : 'ВЫБРАННЫЙ ДЕНЬ'}</span>
+        <GlassCard tint={0.62} blur={7} className="hero-date rounded-[26px]">
+          <span className="hero-date-label"><Icon name="calendar" /> {selected === today ? 'Сегодня' : 'Выбранный день'}</span>
           <strong>{labelDay(date)}</strong>
           <span className="hero-weekday">{dayText(date, { weekday: 'long' })} · {date.getFullYear()}</span>
           {activeInfo?.sign && <span className="hero-sign">{activeInfo.glyph}{'\uFE0E'} {activeInfo.sign} · Возраст: {activeInfo.age}</span>}
         </GlassCard>
-        <span className="hero-coordinates" aria-hidden="true">DAY INDEX / {selected.split('-').reverse().join('.')}</span>
       </section>
 
-      <div className="section-divider"><span>01 — 03 / МОЙ ДЕНЬ</span><i /><span>{labelDay(date)}</span></div>
+      <div className="section-divider"><h2>Мой день</h2><time dateTime={selected}>{labelDay(date)}</time></div>
       <div className="dashboard-grid">
         <Calendar shown={shown} setShown={setShown} selected={selected} select={select} today={today} checks={state.checks} />
         <Habits habits={state.habits} checks={state.checks} selected={selected} selectedDate={date} toggle={toggleHabit} select={select}
           create={title => update(current => ({ ...current, habits: [...current.habits, { id: crypto.randomUUID(), title }] }))} />
         <section className="panel focus-panel">
-          <div className="panel-title"><div><SectionLabel number="03">ФОКУС ДНЯ</SectionLabel><h2>Установка</h2></div><div className="module-icon"><Icon name="sparkle" /></div></div>
+          <div className="panel-title"><div><SectionLabel>Фокус дня</SectionLabel><h2>Установка</h2></div><div className="module-icon"><Icon name="sparkle" /></div></div>
           <div className="quote" aria-live="polite"><span aria-hidden="true">“</span>
             {dayStatus === 'ready' ? <blockquote>{info.affirmation}</blockquote> :
               dayStatus === 'error' ? <><p>Не удалось загрузить текст дня.</p><button className="quiet" onClick={() => setDayRetry(dayRetry + 1)}>Повторить <Icon name="refresh" /></button></> :
                 <p>Загружаем текст дня…</p>}
           </div>
-          <div className="focus-foot"><span>ДЛЯ НАСТРОЕНИЯ</span><a className="quiet" href="#leisure">К развлечениям <Icon name="diagonal" /></a></div>
+          <div className="focus-foot"><span>Для настроения</span><a className="quiet" href="#leisure">К развлечениям <Icon name="diagonal" /></a></div>
         </section>
       </div>
       <News interests={state.interests} reactions={state.reactions} openProfile={openProfile}

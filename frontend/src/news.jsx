@@ -39,7 +39,7 @@ export function News({ interests, reactions, reactTo, reset, openProfile }) {
 
   return <section className="news-section" id="news">
     <div className="section-title">
-      <div><SectionLabel number="04">ПОДБОРКА ДЛЯ ВАС</SectionLabel><h2>Новости<span>.</span></h2></div>
+      <div><SectionLabel>Подборка для вас</SectionLabel><h2>Новости<span>.</span></h2></div>
       <button className="outline-button" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}><Icon name="sliders" /> Как устроена лента</button>
     </div>
     <div className="news-meta">
@@ -68,9 +68,9 @@ export function News({ interests, reactions, reactTo, reset, openProfile }) {
       {items.slice(0, limit).map((item, index) => {
         const vote = reactions[item.id]?.value;
         return <article className={`panel news-card topic-${item.topic}`} key={item.id}>
-          <div className="news-card-top"><span className="topic-flag">{TOPICS[item.topic]}</span><span>{String(index + 1).padStart(2, '0')} / {item.score} БАЛЛ.</span></div>
+          <div className="news-card-top"><span className="topic-flag">{TOPICS[item.topic]}</span><span>№ {index + 1} · {item.score} балл.</span></div>
           <h3><a href={item.url} target="_blank" rel="noreferrer">{item.title}<Icon name="diagonal" /></a></h3>
-          <p className="source-line">{item.source}{!item.published.startsWith('0001') && <> <span>·</span> <time dateTime={item.published}>{dayText(new Date(item.published), { day: 'numeric', month: 'long' })}</time></>}{item.archived && <span className="archive-mark">АРХИВ</span>}</p>
+          <p className="source-line">{item.source}{!item.published.startsWith('0001') && <> <span>·</span> <time dateTime={item.published}>{dayText(new Date(item.published), { day: 'numeric', month: 'long' })}</time></>}{item.archived && <span className="archive-mark">Архив</span>}</p>
           <div className="news-card-foot">
             <p className="why"><strong>Почему здесь</strong>Свежесть {signed(item.freshness)} · интерес {signed(item.interest)} · реакции {signed(item.feedback)}</p>
             <div className="icon-group votes">

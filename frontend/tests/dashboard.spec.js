@@ -88,6 +88,8 @@ test('layout fits a phone and provides a recoverable news error', async ({ page 
   await page.goto('/');
   await expect(page.getByText('Не удалось обновить подборку.', { exact: false })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.setViewportSize({ width: 320, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.unroute('**/api/news');
   await page.getByRole('button', { name: 'Повторить загрузку' }).click();
   await expect(page.locator('.news-card').first()).toBeVisible();
@@ -98,6 +100,11 @@ test('capture submission screenshots', async ({ page }) => {
   const output = new URL('../../docs/screenshots/', import.meta.url);
   await mkdir(output, { recursive: true });
   const save = name => page.screenshot({ path: new URL(name, output).pathname, animations: 'disabled' });
+  const saveSection = (section, name) => page.locator(section).screenshot({
+    path: new URL(name, output).pathname, animations: 'disabled',
+    style: '.site-header { position: static; }',
+  });
+  await page.setViewportSize({ width: 1440, height: 1050 });
   await page.goto('/');
   await setProfile(page);
   for (const label of ['Читать 10 минут', 'Прогуляться', 'Записать планы на завтра']) {
@@ -114,13 +121,13 @@ test('capture submission screenshots', async ({ page }) => {
   await page.locator('.news-card').first().getByRole('button', { name: 'Интересно', exact: true }).click();
   await page.getByRole('button', { name: 'Как устроена лента' }).click();
   await expect(page.locator('.adaptation dd').filter({ hasText: '+4' })).toBeVisible();
-  await page.locator('#news').screenshot({ path: new URL('03-news.png', output).pathname, animations: 'disabled' });
+  await saveSection('#news', '03-news.png');
   await page.getByRole('button', { name: 'Открыть гороскоп' }).click();
   await page.getByRole('button', { name: 'Вытянуть карту' }).click();
   await page.getByRole('button', { name: 'Бросить кубик' }).click();
   await expect(page.locator('.dice-value')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Карта сохранена' })).toBeVisible();
-  await page.locator('#leisure').screenshot({ path: new URL('04-entertainment.png', output).pathname, animations: 'disabled' });
+  await saveSection('#leisure', '04-entertainment.png');
   await page.setViewportSize({ width: 390, height: 900 });
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await save('05-mobile.png');

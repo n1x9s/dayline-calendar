@@ -15,7 +15,7 @@ export function Calendar({ shown, setShown, selected, select, today, checks }) {
   const monthLabel = dayText(first, { month: 'long', year: 'numeric' }).replace(/\sг\.$/u, '');
 
   return <section className="panel calendar-panel" id="calendar">
-    <div className="panel-title"><div><SectionLabel number="01">ПЛАНИРОВАНИЕ</SectionLabel><h2>Календарь</h2></div><div className="module-icon"><Icon name="calendar" /></div></div>
+    <div className="panel-title"><div><SectionLabel>Планирование</SectionLabel><h2>Календарь</h2></div><div className="module-icon"><Icon name="calendar" /></div></div>
     <div className="calendar-toolbar">
       <strong aria-live="polite">{monthLabel}</strong>
       <div className="icon-group">
@@ -58,7 +58,7 @@ export function Habits({ habits, checks, selected, selectedDate, create, toggle,
   }
 
   return <section className="panel habits-panel" id="habits">
-    <div className="panel-title"><div><SectionLabel number="02">ТРЕКЕР</SectionLabel><h2>Привычки</h2></div><div className="module-icon"><Icon name="list" /></div></div>
+    <div className="panel-title"><div><SectionLabel>Трекер</SectionLabel><h2>Привычки</h2></div><div className="module-icon"><Icon name="list" /></div></div>
     <div className="habit-summary"><span>{labelDay(selectedDate)}</span><strong aria-live="polite">{done.length} / {habits.length} выполнено</strong></div>
     <progress max={Math.max(habits.length, 1)} value={done.length} aria-label="Выполнено привычек" />
     {habits.length ? <ul className="habit-list">{habits.map(habit => <li key={habit.id}>

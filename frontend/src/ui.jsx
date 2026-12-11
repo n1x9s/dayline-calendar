@@ -27,40 +27,46 @@ export function Icon({ name }) {
 export function Brand() {
   return <a className="brand" href="#home">
     <img src="/favicon.svg" width="34" height="34" alt="" />
-    <span>ДЕНЬ<span className="brand-dot">.</span><small>ПЕРСОНАЛЬНЫЙ КАБИНЕТ</small></span>
+    <span>День</span>
   </a>;
 }
 
-export function SectionLabel({ number, children }) {
-  return <div className="eyebrow"><span className="index">{number}</span><span className="slash">/</span>{children}</div>;
+export function SectionLabel({ children }) {
+  return <div className="eyebrow">{children}</div>;
 }
 
-export function OrbitArt() {
-  return <svg className="orbit" viewBox="0 0 560 390" fill="none" aria-hidden="true">
+export function HeroArt() {
+  return <svg className="hero-art" viewBox="0 0 680 520" fill="none" aria-hidden="true">
     <defs>
-      <radialGradient id="orbit-halo"><stop stopColor="#b7e651" stopOpacity=".28" /><stop offset="1" stopColor="#8fad36" stopOpacity="0" /></radialGradient>
-      <linearGradient id="orbit-wire" x1="100" y1="300" x2="412" y2="55" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#789039" stopOpacity=".22" /><stop offset=".52" stopColor="#a4c848" /><stop offset="1" stopColor="#e9ffad" />
+      <radialGradient id="hero-halo">
+        <stop stopColor="#828bff" stopOpacity=".5" /><stop offset="1" stopColor="#bcc7ff" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="hero-shadow">
+        <stop stopColor="#1f2e9b" stopOpacity=".3" /><stop offset="1" stopColor="#5467d2" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="ribbon-face" x1="176" y1="65" x2="525" y2="467" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#fff" /><stop offset=".22" stopColor="#cff3ff" />
+        <stop offset=".44" stopColor="#72a9ff" /><stop offset=".62" stopColor="#645edb" />
+        <stop offset=".81" stopColor="#a49cff" /><stop offset="1" stopColor="#eae8ff" />
       </linearGradient>
-      <pattern id="orbit-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-        <path d="M28 0H0V28" stroke="#dcffa7" strokeOpacity=".13" />
-      </pattern>
-      <radialGradient id="grid-fade"><stop stopColor="white" /><stop offset="1" stopColor="white" stopOpacity="0" /></radialGradient>
-      <mask id="orbit-mask"><rect width="560" height="390" fill="url(#grid-fade)" /></mask>
+      <linearGradient id="ribbon-depth" x1="202" y1="460" x2="476" y2="82" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#a7b3ff" /><stop offset=".35" stopColor="#3738b0" />
+        <stop offset=".6" stopColor="#6d9cff" /><stop offset="1" stopColor="#e8ffff" />
+      </linearGradient>
+      <linearGradient id="ribbon-light" x1="180" y1="66" x2="555" y2="449" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#fff" stopOpacity=".94" /><stop offset=".51" stopColor="#f5fbff" stopOpacity=".7" />
+        <stop offset="1" stopColor="#c9bcff" stopOpacity=".5" />
+      </linearGradient>
     </defs>
-    <ellipse cx="288" cy="184" rx="254" ry="176" fill="url(#orbit-halo)" />
-    <rect width="560" height="390" fill="url(#orbit-grid)" mask="url(#orbit-mask)" />
-    <g stroke="#cbe994" strokeOpacity=".22" strokeDasharray="3 7">
-      <circle cx="278" cy="187" r="145" /><circle cx="278" cy="187" r="171" />
-      <path d="M81 187h396M278 12v350" />
-    </g>
-    <g stroke="url(#orbit-wire)" strokeWidth="1.05" transform="rotate(-24 278 187)">
-      {Array.from({ length: 28 }, (_, i) =>
-        <ellipse key={i} cx={278 + Math.sin(i * Math.PI / 14) * 55} cy={187 + Math.cos(i * Math.PI / 14) * 49}
-          rx={103 + 25 * Math.cos(i * Math.PI / 14)} ry={58 + 28 * Math.sin(i * Math.PI / 14)}
-          transform={`rotate(${i * 13} 278 187)`} />)}
-    </g>
-    <g stroke="#e8ffaf" strokeWidth="1.1"><path d="M92 124h16m-8-8v16M387 63h22m-11-11v22M411 297h14m-7-7v14M177 317h10m-5-5v10" /></g>
-    <circle cx="147" cy="201" r="3" fill="#e1ff9d" /><circle cx="454" cy="134" r="2" fill="#e1ff9d" />
+    <ellipse cx="361" cy="249" rx="308" ry="241" fill="url(#hero-halo)" />
+    <ellipse cx="372" cy="443" rx="244" ry="71" fill="url(#hero-shadow)" />
+    <path d="M112 233C127 127 280 60 428 65c108 4 192 53 198 127 12 128-115 253-272 273-143 18-249-49-246-151 1-29 12-55 27-75l45 44c-11 38 25 79 90 91 103 20 223-43 267-120 38-65-5-109-86-115-115-8-222 47-258 116Z"
+      fill="url(#ribbon-depth)" />
+    <path d="M110 245c27-107 173-195 321-188 112 6 191 52 192 127 4 110-123 222-275 249-136 24-244-42-237-136 2-23 11-43 24-61l48 35c-11 39 22 75 84 85 105 18 219-49 256-116 32-59-5-95-74-97-101-4-208 51-252 123Z"
+      fill="url(#ribbon-face)" stroke="url(#ribbon-light)" strokeWidth="1.6" />
+    <path d="M167 276c13-41 65-85 122-111 58-26 113-35 161-30 55 5 88 25 91 59M136 284c-15 58 31 109 106 124 117 23 244-25 328-121"
+      stroke="url(#ribbon-light)" strokeWidth="1.4" strokeLinecap="round" />
+    <path d="M179 86c76-42 156-59 214-48 61 12 87 49 69 88-19 46-90 91-177 116-89 25-181 20-204-30-18-36 24-88 98-126Zm15 31c-48 27-73 59-62 78 14 25 73 26 135 9 66-19 126-56 140-84 12-24-9-44-48-47-51-4-112 14-165 44Z"
+      fill="url(#ribbon-face)" fillRule="evenodd" stroke="url(#ribbon-light)" strokeWidth="1.2" opacity=".84" />
   </svg>;
 }
