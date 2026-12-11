@@ -1,0 +1,325 @@
+{
+  "articles": [
+    {
+      "id": "21714ca21ce2183fb323acab28346cf1",
+      "title": "KorGE — мультиплатформенный игровой движок на Kotlin",
+      "source": "Хабр",
+      "topic": "tech",
+      "url": "https://habr.com/ru/articles/1115258/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1115258",
+      "published": "2026-12-11T18:17:41+00:00"
+    },
+    {
+      "id": "c07a75952a6144cfab2bdb83e21e28ed",
+      "title": "Марковиц и 1/N",
+      "source": "Хабр",
+      "topic": "tech",
+      "url": "https://habr.com/ru/articles/1101986/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1101986",
+      "published": "2026-12-11T18:15:34+00:00"
+    },
+    {
+      "id": "e42bd13d4a93ec65b4a5b4cc5e277a1e",
+      "title": "Опыты с AI Halo — часть 2",
+      "source": "Хабр",
+      "topic": "tech",
+      "url": "https://habr.com/ru/articles/1100320/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1100320",
+      "published": "2026-12-11T18:09:56+00:00"
+    },
+    {
+      "id": "bf9336986bdaaad94d871395b9bcdfae",
+      "title": "Что у советских гиков было вместо Википедии: Журналы, часть 1",
+      "source": "Хабр",
+      "topic": "tech",
+      "url": "https://habr.com/ru/companies/studyai/articles/1117640/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1117640",
+      "published": "2026-12-11T17:45:32+00:00"
+    },
+    {
+      "id": "1c9831d6e7886e6f8c37761c1d707d81",
+      "title": "От подсветки плиток в умном доме до EasyDevKit: как устроены эффекты в Compose Multiplatform",
+      "source": "Хабр",
+      "topic": "tech",
+      "url": "https://habr.com/ru/articles/1119100/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119100",
+      "published": "2026-12-11T17:40:02+00:00"
+    },
+    {
+      "id": "0a9abd861ec0d4e7392f0ca2b74578de",
+      "title": "Из пушки (нейросетей) по 3D-принтеру. Часть 1 — слушаем",
+      "source": "Хабр",
+      "topic": "tech",
+      "url": "https://habr.com/ru/articles/1119094/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119094",
+      "published": "2026-12-11T17:35:39+00:00"
+    },
+    {
+      "id": "5614bbe474e3550c2fb4fa772c90c8dc",
+      "title": "Как журнал Q1 опубликовал плагиат моей работы",
+      "source": "Хабр",
+      "topic": "tech",
+      "url": "https://habr.com/ru/articles/1119098/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119098",
+      "published": "2026-12-11T17:33:50+00:00"
+    },
+    {
+      "id": "db1f705c88608d592677331160aafcdd",
+      "title": "Гига Писарь выучил английский",
+      "source": "Хабр",
+      "topic": "tech",
+      "url": "https://habr.com/ru/companies/gigapisar/articles/1119096/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1119096",
+      "published": "2026-12-11T17:30:55+00:00"
+    },
+    {
+      "id": "562ddc28b8041dc9c08c42c4d1954acf",
+      "title": "[Перевод] GitLab прячет в каждой задаче инструкции для ИИ-агентов, и отключить их настройкой нельзя",
+      "source": "Хабр",
+      "topic": "tech",
+      "url": "https://habr.com/ru/articles/1118698/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1118698",
+      "published": "2026-12-11T17:30:06+00:00"
+    },
+    {
+      "id": "e2036b210afe729fc43290374c8a24ec",
+      "title": "JaCoCo и PIT: один порог, два разных отчета о тестах",
+      "source": "Хабр",
+      "topic": "tech",
+      "url": "https://habr.com/ru/companies/otus/articles/1114348/?utm_source=habrahabr&utm_medium=rss&utm_campaign=1114348",
+      "published": "2026-12-11T17:10:29+00:00"
+    },
+    {
+      "id": "cbbcbdcf326b6d89ed82ca510df6b48e",
+      "title": "Обработка кожи кокосовым маслом не снизила риск позднего сепсиса у крайне недоношенных детей",
+      "source": "N + 1",
+      "topic": "science",
+      "url": "https://nplus1.ru/news/2026/12/11/coconut-oil-sepsis",
+      "published": "2026-12-11T19:00:00+03:00"
+    },
+    {
+      "id": "6784580c68d689d911569aac30fed54f",
+      "title": "Стволовую рептилию из ранней перми назвали древнейшей обладательницей барабанных перепонок",
+      "source": "N + 1",
+      "topic": "science",
+      "url": "https://nplus1.ru/news/2026/12/11/araeoscelidian-tympanic-hearing",
+      "published": "2026-12-11T18:06:00+03:00"
+    },
+    {
+      "id": "a4306c6dfd6ac9c39dde67da6917c2d7",
+      "title": "Страх, сети и море",
+      "source": "N + 1",
+      "topic": "science",
+      "url": "https://nplus1.ru/blog/2026/12/11/fear-nets-and-the-sea",
+      "published": "2026-12-11T17:41:00+03:00"
+    },
+    {
+      "id": "f24d3a3753cbfe793d0ba23f26341898",
+      "title": "Шимпанзе-подростки понаблюдали за грумингом сородичей",
+      "source": "N + 1",
+      "topic": "science",
+      "url": "https://nplus1.ru/news/2026/12/11/acquiring-social-competence",
+      "published": "2026-12-11T17:05:00+03:00"
+    },
+    {
+      "id": "07e2843bc25d38c9b185e64e87268c06",
+      "title": "Риск деменции оказался ниже при интенсивных кратковременных бытовых нагрузках",
+      "source": "N + 1",
+      "topic": "science",
+      "url": "https://nplus1.ru/news/2026/12/11/vilpa-and-dementia",
+      "published": "2026-12-11T15:13:00+03:00"
+    },
+    {
+      "id": "c19468d5d3e615250b02813df64f350f",
+      "title": "В римских термах обнаружили напольную мозаику с изображениями сбора винограда",
+      "source": "N + 1",
+      "topic": "science",
+      "url": "https://nplus1.ru/news/2026/12/11/roman-mosaic-in-murgi",
+      "published": "2026-12-11T14:11:00+03:00"
+    },
+    {
+      "id": "9ee65f0175c776494685d4b011750b0d",
+      "title": "Еженедельный пилинг супрамолекулярной салициловой кислотой помог при тяжелом акне",
+      "source": "N + 1",
+      "topic": "science",
+      "url": "https://nplus1.ru/news/2026/12/11/supramolecular-acne",
+      "published": "2026-12-11T14:09:00+03:00"
+    },
+    {
+      "id": "3fd0ca14a76e2d672a28f6914099ae0e",
+      "title": "Четыре часа смартфона в день связали с головной болью и болью в спине",
+      "source": "N + 1",
+      "topic": "science",
+      "url": "https://nplus1.ru/news/2026/12/11/smartphone-pain",
+      "published": "2026-12-11T13:38:00+03:00"
+    },
+    {
+      "id": "2dc8aa94a4c83d0906a704677f145cba",
+      "title": "«Вояджер-1» прервал радиомолчание после перезагрузки бортового компьютера",
+      "source": "N + 1",
+      "topic": "science",
+      "url": "https://nplus1.ru/news/2026/12/11/voyager-1-alive-again",
+      "published": "2026-12-11T13:17:00+03:00"
+    },
+    {
+      "id": "3d2896e5d762dada318b83580099de47",
+      "title": "Инъекции ботулотоксина в крылонебные узлы не помогли при устойчивой мигрени",
+      "source": "N + 1",
+      "topic": "science",
+      "url": "https://nplus1.ru/news/2026/12/11/onabotulinumtoxin-no-work",
+      "published": "2026-12-11T12:16:00+03:00"
+    },
+    {
+      "id": "5410019a6798d5781dd6d074248664e3",
+      "title": "Путин даст кабмину поручение подготовить законопроект о платформенной занятости",
+      "source": "ТАСС",
+      "topic": "business",
+      "url": "https://tass.ru/ekonomika/28410047",
+      "published": "2026-12-11T21:14:30+03:00"
+    },
+    {
+      "id": "86829fdffcb05919265b325ed6cb821e",
+      "title": "Россия сохраняет планы нарастить поставки газа в Узбекистан до 11 млрд куб. м",
+      "source": "ТАСС",
+      "topic": "business",
+      "url": "https://tass.ru/ekonomika/28409577",
+      "published": "2026-12-11T20:58:56+03:00"
+    },
+    {
+      "id": "b05102eba6bcfbae2b1e41b0a6803f39",
+      "title": "Минфин США продлил лицензию на работу сербской NIS до 15 января",
+      "source": "ТАСС",
+      "topic": "business",
+      "url": "https://tass.ru/ekonomika/28409759",
+      "published": "2026-12-11T20:41:52+03:00"
+    },
+    {
+      "id": "0e326583dd29b8407b9c787ccfc0a160",
+      "title": "Названы средние расходы туристов из дальнего зарубежья на поездку в Петербург",
+      "source": "ТАСС",
+      "topic": "business",
+      "url": "https://tass.ru/obschestvo/28409809",
+      "published": "2026-12-11T20:26:07+03:00"
+    },
+    {
+      "id": "8dfaab0a5503052955be4ff1240d0375",
+      "title": "В аэропортах Домодедово и Жуковский ввели временные ограничения",
+      "source": "ТАСС",
+      "topic": "business",
+      "url": "https://tass.ru/ekonomika/28409843",
+      "published": "2026-12-11T20:11:49+03:00"
+    },
+    {
+      "id": "f1931626110dfe72820d67edd1da6118",
+      "title": "Российский рынок акций закрылся снижением основных индексов",
+      "source": "ТАСС",
+      "topic": "business",
+      "url": "https://tass.ru/ekonomika/28409751",
+      "published": "2026-12-11T20:08:18+03:00"
+    },
+    {
+      "id": "fd9fd6bb515d2b5c6d3b621c7e110e20",
+      "title": "Путин поручит продлить пониженные страховые взносы для НКО",
+      "source": "ТАСС",
+      "topic": "business",
+      "url": "https://tass.ru/politika/28409779",
+      "published": "2026-12-11T19:50:27+03:00"
+    },
+    {
+      "id": "bf94046c644567be34ccebd454a7cd6a",
+      "title": "Лихачев сообщил о планах начать пуски на АЭС \"Аккую\" в декабре",
+      "source": "ТАСС",
+      "topic": "business",
+      "url": "https://tass.ru/ekonomika/28409739",
+      "published": "2026-12-11T19:32:15+03:00"
+    },
+    {
+      "id": "56d735426f59ea447a465373143c3013",
+      "title": "ПСБ победил с проектом переезда в Ярославль в двух номинациях премии \"Топ-50HR\"",
+      "source": "ТАСС",
+      "topic": "business",
+      "url": "https://tass.ru/ekonomika/28409665",
+      "published": "2026-12-11T19:09:14+03:00"
+    },
+    {
+      "id": "7534a48fe9cf5f7e11f0b06de61eed29",
+      "title": "Netflix выиграла тендер на показ чемпионатов мира по футболу 2030 и 2034 годов",
+      "source": "Интерфакс",
+      "topic": "sport",
+      "url": "https://www.sport-interfax.ru/1135096",
+      "published": "2026-12-11T20:17:00+03:00"
+    },
+    {
+      "id": "de2ee9a6f15eb678045a3611f91096d3",
+      "title": "Путин заявил, что РФ примет меры при угрозе Калининградской области с использованием БПЛА",
+      "source": "Интерфакс",
+      "topic": "society",
+      "url": "https://www.interfax.ru/russia/1135109",
+      "published": "2026-12-11T20:55:00+03:00"
+    },
+    {
+      "id": "7a53c580461dc60e30e10a104dc213a6",
+      "title": "Антимонопольный орган Узбекистана возбудил дело против \"Узбекнефтегаза\" из-за цен на бензин",
+      "source": "Интерфакс",
+      "topic": "society",
+      "url": "https://www.interfax.ru/world/1135112",
+      "published": "2026-12-11T20:54:00+03:00"
+    },
+    {
+      "id": "520bdead97ec9192cf79c373c18c9fdd",
+      "title": "Путин предложил Трампу провести обмен пленными с Украиной 15-16 декабря",
+      "source": "Интерфакс",
+      "topic": "society",
+      "url": "https://www.interfax.ru/russia/1135110",
+      "published": "2026-12-11T20:46:00+03:00"
+    },
+    {
+      "id": "579ed38657a483596141142400caf144",
+      "title": "Число сбитых на пути к Москве БПЛА увеличилось до 64",
+      "source": "Интерфакс",
+      "topic": "society",
+      "url": "https://www.interfax.ru/moscow/1135111",
+      "published": "2026-12-11T20:45:00+03:00"
+    },
+    {
+      "id": "3ab75cb6e415019eab177397eefcaee3",
+      "title": "Минпросвещения сформулирует единые правила отбора в 10-е классы",
+      "source": "Интерфакс",
+      "topic": "society",
+      "url": "https://www.interfax.ru/russia/1135108",
+      "published": "2026-12-11T20:45:00+03:00"
+    },
+    {
+      "id": "903379bf59a6662aa7a839e49917cb0f",
+      "title": "Япония увеличит оборонный бюджет на следующие пять лет до $413 млрд",
+      "source": "Интерфакс",
+      "topic": "society",
+      "url": "https://www.interfax.ru/world/1135107",
+      "published": "2026-12-11T20:42:00+03:00"
+    },
+    {
+      "id": "0d1ea486958462ea8e1060f67e0f7058",
+      "title": "В Москве вновь напомнили о готовности принять европейских представителей",
+      "source": "Интерфакс",
+      "topic": "society",
+      "url": "https://www.interfax.ru/russia/1135106",
+      "published": "2026-12-11T20:40:00+03:00"
+    },
+    {
+      "id": "8de96447bdafc006100f453d6d9a71a4",
+      "title": "За пост нового президента Сербии поборются три кандидата",
+      "source": "Интерфакс",
+      "topic": "society",
+      "url": "https://www.interfax.ru/world/1135105",
+      "published": "2026-12-11T20:34:00+03:00"
+    },
+    {
+      "id": "ec1c4cb73b5432ce15193786226d7098",
+      "title": "Что произошло за день: пятница, 11 декабря",
+      "source": "Интерфакс",
+      "topic": "society",
+      "url": "https://www.interfax.ru/russia/1135090",
+      "published": "2026-12-11T20:34:00+03:00"
+    },
+    {
+      "id": "35d14dc15fa3039178d3d80652b6dfde",
+      "title": "Путин в разговоре с Трампом предложил объявить два перемирия в зоне СВО",
+      "source": "Интерфакс",
+      "topic": "society",
+      "url": "https://www.interfax.ru/russia/1135103",
+      "published": "2026-12-11T20:31:00+03:00"
+    }
+  ],
+  "capturedAt": "2026-12-11T18:22:25+00:00"
+}
