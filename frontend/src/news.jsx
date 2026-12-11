@@ -14,6 +14,7 @@ export function News({ interests, reactions, reactTo, reset, openProfile }) {
 
   useEffect(() => {
     const request = new AbortController();
+    setStatus('loading');
     api('news', { interests, reactions }, request.signal).then(result => {
       if (request.signal.aborted) return;
       setResult(result);
@@ -69,11 +70,11 @@ export function News({ interests, reactions, reactTo, reset, openProfile }) {
       {cached && ' Ранее загруженные публикации помечены «Из кеша».'} Повторите примерно через 20 секунд.
     </div>}
     {status === 'error' && <div className="feed-notice" role="alert">Не удалось обновить подборку. {items.length > 0 && 'Ниже — результат предыдущего запроса.'}</div>}
-    {(status === 'error' || unavailable.length > 0) && <button className="quiet retry" onClick={() => { setStatus('loading'); setRetry(retry + 1); }}><Icon name="refresh" /> Повторить загрузку</button>}
+    {(status === 'error' || unavailable.length > 0) && <button className="quiet retry" disabled={status === 'loading'} onClick={() => setRetry(count => count + 1)}><Icon name="refresh" /> Повторить загрузку</button>}
     <div className="feedback-message" role="status">{message}</div>
     {status === 'loading' && !items.length && <div className="news-grid" aria-label="Загружаем публикации">{[1, 2, 3].map(key => <div key={key} className="panel skeleton" />)}</div>}
     {status === 'ready' && !items.length && unavailable.length === 0 && <p className="feed-notice">В источниках сейчас нет публикаций.</p>}
-    <div className="news-grid">
+    <div className="news-grid" aria-busy={status === 'loading'}>
       {items.slice(0, limit).map((item, index) => {
         const vote = reactions[item.id]?.value;
         return <article className={`panel news-card topic-${item.topic}`} key={item.id}>

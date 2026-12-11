@@ -73,16 +73,25 @@ func badRequest(w http.ResponseWriter, message string) {
 	respond(w, http.StatusBadRequest, map[string]string{"error": message})
 }
 
-func readJSON(w http.ResponseWriter, r *http.Request, destination any) bool {
+func readJSON[T any](w http.ResponseWriter, r *http.Request, destination *T) bool {
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 512<<10))
 	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(destination); err != nil {
-		badRequest(w, "Не удалось прочитать запрос.")
-		return false
+	var input *T
+	err := decoder.Decode(&input)
+	message := "Не удалось прочитать запрос."
+	if err == nil && input != nil {
+		err = decoder.Decode(new(json.RawMessage))
+		if errors.Is(err, io.EOF) {
+			*destination = *input
+			return true
+		}
+		message = "Запрос должен содержать один JSON-объект."
 	}
-	if err := decoder.Decode(new(any)); !errors.Is(err, io.EOF) {
-		badRequest(w, "Запрос должен содержать один JSON-объект.")
-		return false
+	var tooLarge *http.MaxBytesError
+	if errors.As(err, &tooLarge) {
+		respond(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "Запрос слишком большой."})
+	} else {
+		badRequest(w, message)
 	}
-	return true
+	return false
 }

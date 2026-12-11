@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { dayKey, labelDay } from '../src/state';
+import { dayKey, fullDay, labelDay, STORAGE_KEY } from '../src/state';
 
 async function setProfile(page, topic = 'Наука') {
   await page.getByRole('button', { name: 'Профиль', exact: true }).click();
@@ -8,6 +8,7 @@ async function setProfile(page, topic = 'Наука') {
   await page.getByText(topic, { exact: true }).last().click();
   await page.getByRole('button', { name: 'Сохранить профиль' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Профиль', exact: true })).toBeFocused();
 }
 
 test('calendar, history, validation, and entertainment survive a reload', async ({ page }) => {
@@ -93,6 +94,36 @@ test('layout fits a phone and provides a recoverable news error', async ({ page 
   await page.unroute('**/api/news');
   await page.getByRole('button', { name: 'Повторить загрузку' }).click();
   await expect(page.locator('.news-card').first()).toBeVisible();
+});
+
+test('returning to today follows the date and month after midnight', async ({ page }) => {
+  await page.clock.install({ time: new Date(2030, 11, 31, 23, 58) });
+  await page.clock.pauseAt(new Date(2030, 11, 31, 23, 59, 45));
+  await page.route('**/api/day', route => route.fulfill({ json: { affirmation: 'Текст дня' } }));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'К сегодня' }).click();
+  await page.clock.fastForward(30_000);
+
+  await expect(page.locator('.section-divider time')).toHaveAttribute('datetime', '2031-01-01');
+  const firstDay = page.getByRole('button', { name: fullDay(new Date(2031, 0, 1)), exact: true });
+  await expect(firstDay).toHaveAttribute('aria-current', 'date');
+  await expect(firstDay).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('invalid saved fields do not hide valid habits and history', async ({ page }) => {
+  await page.addInitScript(({ key, today }) => {
+    localStorage.setItem(key, JSON.stringify({
+      birthday: '2026-02-31', interests: null, selectedDay: '2026-02-31',
+      habits: [{ id: 'existing', title: 'Читать' }, null],
+      checks: { [today]: ['existing', 'existing', 'missing'] }, cards: null,
+    }));
+  }, { key: STORAGE_KEY, today: dayKey(new Date()) });
+  await page.goto('/');
+
+  await expect(page.getByRole('heading', { name: 'Ваш день.' })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Читать' })).toBeChecked();
+  await expect(page.getByText('1 / 1 выполнено')).toBeVisible();
+  await expect(page.locator('.quote blockquote')).toBeVisible();
 });
 
 test('capture submission screenshots', async ({ page }) => {

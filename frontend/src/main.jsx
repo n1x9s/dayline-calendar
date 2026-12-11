@@ -30,8 +30,8 @@ function Profile({ state, today, info, save, close }) {
     setPending(true);
     setError('');
     try {
-      const verified = await api('day', { birthday, today, day: state.selectedDay || today });
-      save(birthday, interests, verified);
+      await save(birthday, interests);
+      dialog.current.close();
     } catch (error) {
       setError(error.message);
     } finally {
@@ -45,11 +45,11 @@ function Profile({ state, today, info, save, close }) {
     <div className="panel-title"><div><SectionLabel>Настройки</SectionLabel><h2 id="profile-title">Мой профиль</h2></div>
       <button type="button" disabled={pending} className="icon-button" aria-label="Закрыть профиль" onClick={() => dialog.current.close()}><Icon name="close" /></button></div>
     <form noValidate onSubmit={submit}>
-      <label className="birthday-label">Дата рождения <input autoFocus ref={birthdayField} type="date" min="1900-01-01" max={today}
+      <label className="birthday-label">Дата рождения <input autoFocus ref={birthdayField} type="date" min="1900-01-01" max={today} disabled={pending}
         value={birthday} onChange={event => { setBirthday(event.target.value); setError(''); }} aria-describedby="birthday-note" /></label>
       <p className="small-note" id="birthday-note">Нужна для расчёта возраста и знака. Можно оставить поле пустым.</p>
       {info?.sign && birthday === state.birthday && <p className="profile-result">{info.glyph}{'\uFE0E'} {info.sign} · Возраст: {info.age}</p>}
-      <fieldset><legend>Ваши интересы</legend><p className="small-note">Выбранные темы будут выше в новостной ленте.</p>
+      <fieldset disabled={pending}><legend>Ваши интересы</legend><p className="small-note">Выбранные темы будут выше в новостной ленте.</p>
         <div className="interest-picker">{Object.entries(TOPICS).map(([id, label]) => <label key={id}>
           <input type="checkbox" checked={interests.includes(id)} onChange={event => {
             setInterests(event.target.checked ? [...interests, id] : interests.filter(topic => topic !== id));
@@ -65,9 +65,23 @@ function Profile({ state, today, info, save, close }) {
   </dialog>;
 }
 
-function Entertainment({ date, info, selected, card, dice, draw, pending, error, openProfile }) {
+function Entertainment({ date, info, selected, card, dice, draw, pending, error, openProfile, hasBirthday, dayStatus, retryDay }) {
   const [revealedDay, setRevealedDay] = useState('');
   const horoscopeOpen = revealedDay === selected && Boolean(info?.horoscope);
+  const horoscopeLoading = hasBirthday && dayStatus === 'loading';
+  let horoscopeLabel = 'Указать дату рождения';
+  let horoscopeAction = openProfile;
+  if (hasBirthday) {
+    if (horoscopeLoading) {
+      horoscopeLabel = 'Загружаем гороскоп…';
+    } else if (dayStatus === 'error') {
+      horoscopeLabel = 'Повторить загрузку гороскопа';
+      horoscopeAction = retryDay;
+    } else {
+      horoscopeLabel = horoscopeOpen ? 'Скрыть гороскоп' : 'Открыть гороскоп';
+      horoscopeAction = () => setRevealedDay(horoscopeOpen ? '' : selected);
+    }
+  }
   return <section className="entertainment" id="leisure">
     <div className="section-title"><h2>Развлечения<span>.</span></h2><span className="section-note">{labelDay(date)} · для развлечения</span></div>
     <div className="leisure-grid">
@@ -78,10 +92,7 @@ function Entertainment({ date, info, selected, card, dice, draw, pending, error,
           {horoscopeOpen ? <><strong>{info.glyph}{'\uFE0E'} {info.sign}</strong><p>{info.horoscope}</p></> :
             <p>Текст на выбранный день для вашего знака зодиака.</p>}
         </div>
-        <button className="outline-button" onClick={() => {
-          if (!info?.sign) openProfile();
-          else setRevealedDay(horoscopeOpen ? '' : selected);
-        }}>{info?.sign ? horoscopeOpen ? 'Скрыть гороскоп' : 'Открыть гороскоп' : 'Указать дату рождения'} <Icon name="arrow" /></button>
+        <button className="outline-button" disabled={horoscopeLoading} onClick={horoscopeAction}>{horoscopeLabel} <Icon name="arrow" /></button>
       </article>
       <article className="panel leisure-card">
         <div className="module-icon"><Icon name="sparkle" /></div>
@@ -104,6 +115,8 @@ function Entertainment({ date, info, selected, card, dice, draw, pending, error,
   </section>;
 }
 
+const dayRequestId = (today, day, birthday, retry) => `${today}/${day}/${birthday}/${retry}`;
+
 function App() {
   const [state, setState] = useState(readState);
   const stored = useRef(state);
@@ -112,21 +125,24 @@ function App() {
   const [today, setToday] = useState(() => dayKey(new Date()));
   const selected = state.selectedDay || today;
   const date = parseDay(selected);
-  const [shown, setShown] = useState(() => parseDay(selected));
-  const [info, setInfo] = useState(null);
-  const [dayStatus, setDayStatus] = useState('loading');
+  const [browsingMonth, setBrowsingMonth] = useState(null);
+  const [dayResult, setDayResult] = useState(null);
   const [dayRetry, setDayRetry] = useState(0);
   const [pending, setPending] = useState({});
-  const [drawError, setDrawError] = useState('');
+  const [drawErrors, setDrawErrors] = useState({});
   const locks = useRef(new Set());
+  const requestId = dayRequestId(today, selected, state.birthday, dayRetry);
+  const currentDay = dayResult?.id === requestId ? dayResult : null;
+  const activeInfo = currentDay?.info ?? null;
+  const dayStatus = activeInfo ? 'ready' : currentDay ? 'error' : 'loading';
 
   useEffect(() => {
     function sync(event) {
       if (event.key !== STORAGE_KEY && event.key !== null) return;
       const next = readState();
+      if (next.selectedDay !== stored.current.selectedDay) setBrowsingMonth(null);
       stored.current = next;
       setState(next);
-      setShown(parseDay(next.selectedDay || dayKey(new Date())));
     }
     const timer = window.setInterval(() => setToday(dayKey(new Date())), 30_000);
     window.addEventListener('storage', sync);
@@ -138,18 +154,13 @@ function App() {
 
   useEffect(() => {
     const request = new AbortController();
-    setDayStatus('loading');
-    api('day', { today, day: selected, birthday: state.birthday }, request.signal).then(result => {
-      if (request.signal.aborted) return;
-      setInfo(result);
-      setDayStatus('ready');
+    api('day', { today, day: selected, birthday: state.birthday }, request.signal).then(info => {
+      if (!request.signal.aborted) setDayResult({ id: requestId, info });
     }).catch(() => {
-      if (request.signal.aborted) return;
-      setInfo(null);
-      setDayStatus('error');
+      if (!request.signal.aborted) setDayResult({ id: requestId, info: null });
     });
     return () => request.abort();
-  }, [today, selected, state.birthday, dayRetry]);
+  }, [today, selected, state.birthday, requestId]);
 
   function update(transform) {
     const next = transform(stored.current);
@@ -164,9 +175,13 @@ function App() {
   }
 
   function select(key) {
-    update(current => ({ ...current, selectedDay: key }));
-    setShown(parseDay(key));
-    setDrawError('');
+    update(current => ({ ...current, selectedDay: key === today ? '' : key }));
+    setBrowsingMonth(null);
+  }
+
+  function createHabit(title) {
+    const id = crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
+    update(current => ({ ...current, habits: [...current.habits, { id, title }] }));
   }
 
   function toggleHabit(id) {
@@ -183,14 +198,14 @@ function App() {
     if (locks.current.has(key)) return;
     locks.current.add(key);
     setPending(current => ({ ...current, [key]: true }));
-    setDrawError('');
+    setDrawErrors(current => current[selected] ? { ...current, [selected]: '' } : current);
     try {
       const result = await api('draw', { kind });
       update(current => kind === 'tarot' ?
         { ...current, cards: { ...current.cards, [selected]: current.cards[selected] || result } } :
         { ...current, dice: { ...current.dice, [selected]: result.value } });
     } catch {
-      setDrawError('Не удалось получить результат. Попробуйте ещё раз.');
+      setDrawErrors(current => ({ ...current, [selected]: 'Не удалось получить результат. Попробуйте ещё раз.' }));
     } finally {
       locks.current.delete(key);
       setPending(current => {
@@ -201,8 +216,14 @@ function App() {
     }
   }
 
+  async function saveProfile(birthday, interests) {
+    const info = await api('day', { birthday, today, day: selected });
+    update(current => ({ ...current, birthday, interests }));
+    setDayResult({ id: dayRequestId(today, selected, birthday, dayRetry), info });
+  }
+
   const openProfile = () => setProfileOpen(true);
-  const activeInfo = dayStatus === 'ready' ? info : null;
+  const retryDay = () => setDayRetry(retry => retry + 1);
   return <>
     <header className="site-header"><div className="shell header-inner">
       <Brand />
@@ -229,14 +250,13 @@ function App() {
 
       <div className="section-divider"><h2>Мой день</h2><time dateTime={selected}>{labelDay(date)}</time></div>
       <div className="dashboard-grid">
-        <Calendar shown={shown} setShown={setShown} selected={selected} select={select} today={today} checks={state.checks} />
-        <Habits habits={state.habits} checks={state.checks} selected={selected} selectedDate={date} toggle={toggleHabit} select={select}
-          create={title => update(current => ({ ...current, habits: [...current.habits, { id: crypto.randomUUID(), title }] }))} />
+        <Calendar shown={browsingMonth ?? date} setShown={setBrowsingMonth} selected={selected} select={select} today={today} checks={state.checks} />
+        <Habits habits={state.habits} checks={state.checks} selected={selected} selectedDate={date} toggle={toggleHabit} select={select} create={createHabit} />
         <section className="panel focus-panel">
           <div className="panel-title"><div><SectionLabel>Фокус дня</SectionLabel><h2>Установка</h2></div><div className="module-icon"><Icon name="sparkle" /></div></div>
           <div className="quote" aria-live="polite"><span aria-hidden="true">“</span>
-            {dayStatus === 'ready' ? <blockquote>{info.affirmation}</blockquote> :
-              dayStatus === 'error' ? <><p>Не удалось загрузить текст дня.</p><button className="quiet" onClick={() => setDayRetry(dayRetry + 1)}>Повторить <Icon name="refresh" /></button></> :
+            {activeInfo ? <blockquote>{activeInfo.affirmation}</blockquote> :
+              dayStatus === 'error' ? <><p>Не удалось загрузить текст дня.</p><button className="quiet" onClick={retryDay}>Повторить <Icon name="refresh" /></button></> :
                 <p>Загружаем текст дня…</p>}
           </div>
           <div className="focus-foot"><span>Для настроения</span><a className="quiet" href="#leisure">К развлечениям <Icon name="diagonal" /></a></div>
@@ -251,16 +271,12 @@ function App() {
         })}
         reset={() => update(current => ({ ...current, reactions: {} }))} />
       <Entertainment date={date} info={activeInfo} selected={selected} card={state.cards[selected]} dice={state.dice[selected]} draw={draw}
-        pending={{ tarot: pending[`tarot:${selected}`], dice: pending[`dice:${selected}`] }} error={drawError} openProfile={openProfile} />
+        pending={{ tarot: pending[`tarot:${selected}`], dice: pending[`dice:${selected}`] }} error={drawErrors[selected]}
+        openProfile={openProfile} hasBirthday={Boolean(state.birthday)} dayStatus={dayStatus} retryDay={retryDay} />
       <footer className="site-footer"><Brand /><p>Данные кабинета хранятся в этом браузере.</p><a className="quiet" href="#home">Наверх ↑</a></footer>
     </main>
     {profileOpen && <Profile state={state} today={today} info={activeInfo} close={() => setProfileOpen(false)}
-      save={(birthday, interests, verified) => {
-        update(current => ({ ...current, birthday, interests }));
-        setInfo(verified);
-        setDayStatus('ready');
-        setProfileOpen(false);
-      }} />}
+      save={saveProfile} />}
   </>;
 }
 

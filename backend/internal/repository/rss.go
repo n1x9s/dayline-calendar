@@ -33,9 +33,9 @@ type rssItem struct {
 var sources = []source{
 	{"Хабр", "tech", "https://habr.com/ru/rss/news/?fl=ru", ""},
 	{"N + 1", "science", "https://nplus1.ru/rss", ""},
-	{"ТАСС", "business", "https://tass.ru/rss/v2.xml", "Экономика и бизнес"},
-	{"Интерфакс", "sport", "https://www.interfax.ru/rss.asp", "Спорт"},
-	{"Интерфакс", "society", "https://www.interfax.ru/rss.asp", "!Спорт"},
+	{"Ведомости", "business", "https://www.vedomosti.ru/rss/rubric/business", ""},
+	{"Спорт-Экспресс", "sport", "https://www.sport-express.ru/services/materials/news/se/", ""},
+	{"Интерфакс", "society", "https://www.interfax.ru/rss", "!Спорт"},
 }
 
 type NewsRepository interface {
@@ -101,12 +101,17 @@ func fetchRSS(client *http.Client, feedURL string) ([]rssItem, error) {
 	if response.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("HTTP %d", response.StatusCode)
 	}
-	body, err := io.ReadAll(io.LimitReader(response.Body, 4<<20))
+	const maxFeedBytes = 4 << 20
+	body, err := io.ReadAll(io.LimitReader(response.Body, maxFeedBytes+1))
 	if err != nil {
 		return nil, err
 	}
+	if len(body) > maxFeedBytes {
+		return nil, errors.New("RSS response too large")
+	}
 	var rss struct {
-		Items []rssItem `xml:"channel>item"`
+		XMLName xml.Name  `xml:"rss"`
+		Items   []rssItem `xml:"channel>item"`
 	}
 	if err := xml.Unmarshal(bytes.TrimPrefix(body, []byte("\ufeff")), &rss); err != nil {
 		return nil, err
@@ -120,8 +125,8 @@ func fetchRSS(client *http.Client, feedURL string) ([]rssItem, error) {
 func articlesFor(items []rssItem, feed source) ([]domain.Article, error) {
 	var articles []domain.Article
 	seen := make(map[string]bool)
+	category, excluded := strings.CutPrefix(feed.Category, "!")
 	for _, entry := range items {
-		category, excluded := strings.CutPrefix(feed.Category, "!")
 		if category != "" && slices.Contains(entry.Categories, category) == excluded {
 			continue
 		}
